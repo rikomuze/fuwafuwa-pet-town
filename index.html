@@ -1,0 +1,140 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>あるこう！ふわふわペットタウン</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}
+body{background:radial-gradient(#f7dcd3 1px,transparent 1.5px) 0 0/21px 21px,#fff8ee;margin:0;color:#694735;font: bold 15px/1.6 "Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif}
+main{margin:auto;width:min(94%,920px);padding:20px 0 40px}
+header,.row,.line,nav,.funds,.pets{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:clamp(21px,3.6vw,32px);letter-spacing:-1px;line-height:1.2;margin:0;color:#865035;text-shadow:0 3px white;-webkit-text-stroke:.6px}
+h1 b{color:#df6480}h1 small{display:block;letter-spacing:2px;font-size:14px;transform:rotate(-4deg);transform-origin:left;color:#a86148}
+header{margin-bottom:16px}.funds span,.help,.tag,.speech{border-radius:40px;background:#fffdf7;box-shadow:0 3px 0 #85512e25;padding:7px 16px;border:2px solid #efdbc2}
+.funds span{display:flex;align-items:center;gap:7px;min-width:97px;justify-content:center}
+i{background:#ffdf77;color:#925414;border:2px solid #eea53f;border-radius:50%;font:bold 16px/22px system-ui;width:26px;text-align:center;display:inline-block}
+.funds span:first-child i{background:#ffc2cd;border-color:#f5879d;color:#ac3b5c}
+button,select,input{font:inherit;color:inherit;border:2px solid #f1d7c6;background:#fffaf4;border-radius:16px;padding:9px 14px;min-height:44px;max-width:100%}
+button{cursor:pointer;box-shadow:0 3px #eed6bf;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.65;cursor:default}
+.scene,.panel,dialog{border:6px solid white;border-radius:30px;box-shadow:0 4px 0 #edcfb9,0 8px 24px #99612a13}
+.scene{position:relative;aspect-ratio:2.4;min-height:255px;background:#dff4bc url(town.webp) center/cover;overflow:hidden}
+.tag{position:absolute;top:4%;left:2%;font-size:14px;padding:5px 14px}
+.pets{position:absolute;inset:0 0 5%;justify-content:center;align-items:end;gap:0}
+.friend{position:relative;background:none;box-shadow:none;border:0;padding:0;height:52%;width:32%;max-width:32%;animation:bob 3s infinite ease-in-out;transform-origin:center bottom}
+.friend svg{height:100%;width:100%;display:block}.grown{height:59%}
+.speech{position:absolute;bottom:96%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:7px 16px;font-size:14px}
+.speech:after{content:'';position:absolute;top:96%;left:46%;border:8px solid transparent;border-top-color:#fffdf7}
+@keyframes bob{50%{scale:1.025 .97}}
+@media(prefers-reduced-motion:reduce){.friend{animation:none}}
+nav{margin:18px 0}nav button{flex:1;background:#fffdf7;padding:8px 0;font-size:14px;border:2px solid #f3decc}
+nav svg{display:block;width:44px;margin:0 auto 3px}
+.active,.primary{background:#ffdfdf;border-color:#f597a3;box-shadow:0 3px #e8919c;color:#993e56}
+.panel{background:#fffefa;padding:16px 24px;border-radius:24px}
+h2{font-size:19px;margin:0}strong{font-size:30px;color:#de5778}
+.track{background:#f6ebe2;border-radius:22px;height:17px;margin:9px 0 16px;overflow:hidden}
+#bar{height:100%;border-radius:22px;background:repeating-linear-gradient(120deg,#ff9cae 0 11px,#ffb3c2 11px 22px);transition:width .3s}
+.add{display:flex;gap:10px}.add button{flex:1;background:#fff0f2;border-color:#ffc1cc;box-shadow:0 3px #f7b6c1;color:#a33856;padding:8px 2px}
+small{font-size:13px;color:#906955}
+dialog{width:min(93%,490px);background:#fffaf2;color:inherit;padding:17px;max-height:88dvh}
+dialog::backdrop{background:#57332c69;backdrop-filter:blur(3px)}
+.line{border-top:2px dashed #efd9c5;padding:14px 0;overflow-wrap:anywhere}.line button{flex-shrink:0}
+#inside{margin-top:14px}#inside svg{width:75px}#preview{text-align:center}#preview svg{width:118px}
+label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}input,select{width:59%;font-size:16px;background:white}
+.full{width:100%;margin:8px auto}.room{text-align:center;border-radius:16px;background:linear-gradient(#f9dfd5 65%,#edc69d 65%);padding:20px 0;font-size:34px}
+#toast{position:fixed;z-index:5;bottom:6%;left:50%;transform:translateX(-50%);background:#654032;color:white;border-radius:22px;text-align:center;padding:10px 16px;width:max-content;max-width:95%;pointer-events:none}
+#shops{position:absolute;right:2%;bottom:4%;display:flex;gap:4px}#shops button{font-size:21px;padding:3px 6px}
+@media(max-width:650px){
+main{padding-top:12px}header{flex-direction:column;gap:9px;margin-bottom:10px}h1{text-align:center;font-size:23px}h1 small{display:inline-block;font-size:12px;letter-spacing:0}
+.funds{width:100%}.funds span{flex:1;padding:4px 7px;font-size:13px}.help{min-height:38px;padding:4px 12px}
+.scene{background-size:100% 100%;min-height:0;aspect-ratio:1.55;border-width:4px}.speech{font-size:12px;padding:6px 9px}.tag{font-size:11px;padding:4px 8px}
+nav{gap:4px;margin:13px 0;display:grid;grid-template-columns:repeat(6,1fr)}nav button{font-size:clamp(10px,2.9vw,14px);border-radius:13px}nav svg{width:32px}
+.panel{padding:10px;border-width:4px}strong{font-size:23px}h2{font-size:16px}.row{gap:4px;font-size:13px}.add{gap:6px;font-size:14px}.line{font-size:14px}.line button{padding:7px}.line svg{max-width:55px}
+#shops{bottom:auto;top:3%}#shops button{font-size:15px;min-height:32px;padding:1px 3px}
+}
+</style>
+<main><header><h1><small>あるこう！</small><b>ふわふわ</b>ペットタウン</h1><div class="funds"><span aria-label="歩数ポイント"><i>P</i><b id="points"></b> pt</span><span aria-label="お給料"><i>G</i><b id="money"></b> G</span><button class="help" onclick="openPage(6)" aria-label="遊び方">？</button></div></header>
+<section class="scene"><div class="tag">🌷 マイタウン</div><div class="pets" id="pets"></div><div id="shops"></div></section>
+<nav></nav>
+<section class="panel"><div class="row"><h2>🐾 今日の歩数</h2><div><strong id="steps"></strong> / 5,000 歩</div></div><div class="track"><div id="bar"></div></div>
+<div class="add"><button onclick="walk(100)">＋100 歩</button><button onclick="walk(500)">＋500 歩</button><button onclick="walk(1000)">＋1,000 歩</button></div>
+<div class="row" style="margin-top:15px"><small id="goal"></small><small>手動で記録</small></div></section>
+</main>
+<dialog id="modal"><div class="row"><h2 id="title"></h2><button onclick="modal.close()" aria-label="閉じる">✕</button></div><div id="inside"></div></dialog><div id="toast" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id), modal=$('modal'),fmt=n=>n.toLocaleString('ja-JP'), esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const labels=['街','ペット','着せ替え','お店','お仕事','お部屋','遊び方']
+const icons=[
+'<rect x="8" y="17" width="32" height="25" rx="4" fill="#fff1c9"/><path d="M3 22L24 4L45 22L42 26L24 12L6 26Z" fill="#ff9199"/><path d="M18 42V32a6 6 0 0 1 12 0V42" fill="#9edcc4"/>',
+'<g fill="#f3b387"><ellipse cx="24" cy="32" rx="14" ry="10"/><ellipse cx="8" cy="21" rx="5" ry="7"/><ellipse cx="40" cy="21" rx="5" ry="7"/><ellipse cx="18" cy="12" rx="5" ry="7"/><ellipse cx="30" cy="12" rx="5" ry="7"/></g>',
+'<path fill="#ff98b1" d="M24 21Q1 -1 4 24Q1 44 24 28Q47 44 44 24Q47 -1 24 21Z"/><circle cx="24" cy="24" r="6" fill="#ffd2d9"/>',
+'<rect x="7" y="14" width="34" height="28" rx="3" fill="#fff1cd"/><path fill="#97dacc" d="M3 19L9 7H39L45 19Q40 30 31 20Q24 30 17 20Q8 30 3 19Z"/><path d="M14 7L11 19M24 7V19M34 7L37 19" stroke="white" stroke-width="4"/><rect x="14" y="29" width="9" height="13" fill="#f7bb91"/>',
+'<path d="M13 39L12 26Q-3 19 8 10Q13 6 17 10Q24 -2 32 10Q49 7 44 21L36 26L35 39Z" fill="#fff7e1"/><path d="M13 32H35M19 26L18 20M29 26L30 20"/>',
+'<rect x="8" y="9" width="32" height="29" rx="8" fill="#cebef3"/><path d="M7 40Q1 40 3 24Q8 17 13 25V30H35V25Q40 17 45 24Q47 40 41 40Z" fill="#e2d4ff"/><path d="M10 40V44M38 40V44"/>']
+document.querySelector('nav').innerHTML=icons.map((s,i)=>`<button onclick="openPage(${i})"><svg viewBox="0 0 48 48" stroke="#8b5943" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${s}</svg>${labels[i]}</button>`).join('')
+const types=['いぬ','ねこ','うさぎ','くま','きつね'],colors=['白','ピンク','茶色','ミント','ラベンダー'],eyes=['きらきら','うるうる','にっこり','ハート','すやすや'],acc=['リボン','麦わら帽子','めがね','お花','なし']
+function pet(p){
+let fur=['#fffcf3','#ffc6d7','#d6a17d','#b8ebda','#e0ceff'][p.color],ink='#734731'
+let ear=['<path fill="#e7b48b" d="M37 39Q17 19 9 58Q1 92 24 83L39 65Z"/>','<path d="M21 58L22 22Q25 16 48 38Z"/><path fill="#ffb8b6" stroke="none" d="M27 45L28 30L39 38Z"/>','<ellipse cx="41" cy="30" rx="12" ry="27"/><ellipse cx="41" cy="30" rx="5" ry="20" fill="#ffc3c4" stroke="none"/>','<circle cx="29" cy="40" r="17"/><circle cx="29" cy="40" r="10" fill="#ecb697"/>','<path d="M20 63L12 16L52 37Z"/><path fill="#ffbfb7" d="M25 50L21 30L41 42Z"/>'][p.type]
+let eye=['<circle cx="43" cy="67" r="5"/><circle cx="41" cy="65" r="2" fill="white"/>','<circle cx="43" cy="67" r="7"/><circle cx="41" cy="64" r="3" fill="white"/><circle cx="46" cy="70" r="2" fill="white"/>','<path d="M37 68Q43 57 49 68" fill="none" stroke="#59372b" stroke-width="3"/>','<path fill="#ec6485" d="M43 74Q29 61 38 60Q41 59 43 63Q51 55 51 65Z"/>','<path d="M37 65Q43 72 49 65" fill="none" stroke="#59372b" stroke-width="3"/>'][p.eyes]
+let pair=s=>s+'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>'
+return `<svg viewBox="0 0 120 132" fill="${fur}" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"><ellipse cx="60" cy="121" rx="40" ry="8" fill="#98613640" stroke="none"/><circle cx="87" cy="103" r="11"/><ellipse cx="60" cy="99" rx="27" ry="24"/>${pair('<ellipse cx="40" cy="114" rx="11" ry="10"/>')}${pair(ear)}
+<path d="M18 64Q15 44 32 39Q37 28 50 32Q60 23 70 32Q84 28 90 40Q105 45 102 64C115 87 91 97 60 97S6 87 18 64Z"/>
+<g stroke="none" fill="#53352c">${pair(eye+'<ellipse cx="32" cy="76" rx="8" ry="4.8" fill="#ffaeb0"/>')}<ellipse cx="60" cy="73" rx="4" ry="3"/></g>
+<path d="M53 77Q56 83 60 76Q64 83 67 77" fill="none" stroke-width="2"/>
+${['<g transform="translate(85 39) rotate(23)" fill="#ff839e"><path d="M0 0Q-21 -18 -15 6Q-12 11 0 3Q20 17 15 -6Q12 -11 0 0Z"/><circle r="5" fill="#ffbbca"/></g>','<path fill="#ffdc83" d="M36 34Q37 9 60 9Q83 9 84 34Z"/><ellipse cx="60" cy="34" rx="37" ry="6" fill="#ffe59f"/>','<g fill="none"><circle cx="43" cy="67" r="13"/><circle cx="77" cy="67" r="13"/><path d="M56 65H64"/></g>','<text x="69" y="50" stroke="none" font-size="27">🌸</text>',''][p.acc]}</svg>`
+}
+const key='fuwafuwa-pet-town.v1',day=()=>new Date().toLocaleDateString('sv-SE')
+const baby=(name,type)=>({name,type,color:0,eyes:0,acc:0,grown:false})
+let d={date:day(),steps:0,points:0,money:0,pets:[baby('ポチ',0)],shops:[],furniture:0}
+try{d=JSON.parse(localStorage.getItem(key))||d}catch{}
+let timer,page=0
+function note(s){
+ let t=$('toast');(modal.open?modal:document.body).append(t);t.textContent=s;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2300)
+}
+function reset(){if(day()!=d.date){d.date=day();d.steps=0}}
+const stores=['🥐 パン屋さん','🌷 お花屋さん','🐶 ペットカフェ','👗 洋服屋さん','🪑 家具屋さん'],cost=[5000,8000,12000,15000,20000],items=['🛋️','🪴','🧸','🛏️','🪑','🪞','🖼️','🕰️','🪔','📚']
+function render(){
+ reset()
+ try{localStorage.setItem(key,JSON.stringify(d))}catch{note('このブラウザでは記録を保存できません')}
+ for(let k of ['money','steps','points'])$(k).textContent=fmt(d[k])
+ $('bar').style.width=Math.min(d.steps/50,100)+'%'
+ $('goal').textContent=d.steps<5000?'目標まであと '+fmt(5000-d.steps)+' 歩':'今日の目標達成！'
+ $('pets').innerHTML=d.pets.map((p,i)=>`<button class="friend ${p.grown?'grown':''}" onclick="pat(this)" aria-label="${esc(p.name)}をなでる">${i===Math.floor(d.pets.length/2)?'<span class="speech">'+(d.steps>=5000?'やったね！':d.steps?'楽しいね♪':'おさんぽしよう！')+'</span>':''}${pet(p)}</button>`).join('')
+ $('shops').innerHTML=d.shops.map(i=>`<button aria-label="${stores[i]}" onclick="openPage(4)">${Array.from(stores[i])[0]}</button>`).join('')
+}
+function pat(el){el.animate([{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'}],350);note(el.ariaLabel.slice(0,-4)+'はごきげん！ ♡')}
+function walk(n){
+ reset();let prev=d.steps;d.steps+=n;d.points+=n
+ if(d.steps>=5000)d.pets.forEach(p=>p.grown=true)
+ render();if(prev<5000&&d.steps>=5000)note('🎉 5,000歩達成！ みんな大人になったよ！')
+}
+function active(n){document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===n))}
+modal.onclose=()=>active(0)
+function openPage(n,index=0){
+ page=n;active(n);$('toast').hidden=true
+ if(n===0){render();pat(document.querySelector('.friend'));return}
+ $('title').textContent=['','マイペット　'+d.pets.length+' / 3','着せ替え','お店','お仕事','お部屋','遊び方'][n]
+ let html='',btn=(s,a)=>`<button class="primary full" onclick="${a}">${s}</button>`
+ if(n===1)html=d.pets.map((p,i)=>`<div class="line">${pet(p)}<div>${esc(p.name)}<br><small>${p.grown?'⭐ 大人':'🌱 成長中'}</small></div><button onclick="openPage(2,${i})">着せ替え</button></div>`).join('')+(d.pets.length<3?btn('新しい子を迎える　2,000 pt','adopt()'):'みんなそろったよ！')
+ if(n===2){
+ let p=d.pets[index]
+ let select=(id,label,options,v)=>`<label>${label}<select id="${id}">${options.map((s,j)=>`<option value="${j}" ${v===j?'selected':''}>${esc(s)}</option>`).join('')}</select></label>`
+ html=select('which','ペット',d.pets.map(a=>a.name),index)+'<div id="preview">'+pet(p)+'</div><label>名前<input id="petname" maxlength="12" value="'+esc(p.name)+'"></label>'+select('type','種類',types,p.type)+select('color','毛色',colors,p.color)+select('eyes','表情',eyes,p.eyes)+select('acc','アクセサリー',acc,p.acc)+btn('この姿で保存','dress()')
+ }
+ if(n===3)html='<p>歩数ポイント　'+fmt(d.points)+' pt</p>'+stores.map((s,i)=>`<div class="line"><div>${s}<br><small>${fmt(cost[i])} pt</small></div>${d.shops.includes(i)?'<button disabled>購入済み</button>':'<button onclick="buy('+i+')">購入する</button>'}</div>`).join('')
+ if(n===4)html=d.shops.length?'<p>お給料　'+fmt(d.money)+' G</p>'+d.shops.map(i=>`<div class="line">${stores[i]}<button onclick="work(${i})">働く ＋150 G</button></div>`).join(''):'<p>お店を買うと、そこで働けるよ。最初のパン屋さんは 5,000 pt！</p>'+btn('お店を見る','openPage(3)')
+ if(n===5)html='<div class="room">'+items.slice(0,Math.min(5,d.furniture)).join('')+'<br>'+d.pets.map(pet).join('')+'<br>'+items.slice(5,d.furniture).join('')+'</div><p>家具 '+d.furniture+' 個　／　所持金 '+fmt(d.money)+' G</p>'+btn(items[d.furniture%items.length]+' 家具を買う　1,000 G','furnish()')+btn('お仕事へ','openPage(4)')
+ if(n===6)html='<p>① 歩いた分をボタンで追加しよう。1歩で1 pt。スマホの歩数とは自動連携しません。</p><p>② 1日5,000歩でペットが大人に！ 2,000 ptで新しい子も迎えられるよ。最大3匹まで。</p><p>③ ポイントでお店を買って、働くと毎回150 G。1,000 Gで家具を買おう。</p><small>歩数は毎日0時にリセット。ポイントやペットはこのブラウザに保存されます。閲覧データを消すと記録も消えます。</small>'
+ $('inside').innerHTML=html
+ if(n===2){$('which').onchange=e=>openPage(2,+e.target.value);for(let k of ['type','color','eyes','acc'])$(k).onchange=()=>$('preview').innerHTML=pet(design())}
+ if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+function design(){let p={...d.pets[+$('which').value]};p.name=$('petname').value.trim()||p.name;for(let k of ['type','color','eyes','acc'])p[k]=+$(k).value;return p}
+function dress(){d.pets[+$('which').value]=design();render();openPage(1);note('保存したよ！')}
+function spend(n){if(d.points<n){note('あと '+fmt(n-d.points)+' pt 必要だよ');return false}d.points-=n;return true}
+function adopt(){if(d.pets.length>=3||!spend(2000))return;let p=baby(d.pets.length===1?'もも':'そら',2);d.pets.push(p);render();openPage(2,d.pets.length-1);note('新しい子が仲間入り！')}
+function buy(i){if(d.shops.includes(i)||!spend(cost[i]))return;d.shops.push(i);render();openPage(3);note(stores[i]+'がオープン！')}
+function work(i){if(!d.shops.includes(i))return;d.money+=150;render();openPage(4);note('おつかれさま！ ＋150 G')}
+function furnish(){if(d.money<1000)return note('あと '+fmt(1000-d.money)+' G 必要だよ');d.money-=1000;d.furniture++;render();openPage(5);note('家具が増えたよ！')}
+modal.onclick=e=>{if(e.target===modal&&e.clientY<modal.getBoundingClientRect().top)modal.close()}
+setInterval(()=>{if(d.date!==day())render()},15000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.date!==day())render()})
+render();active(0)
+</script></html>
