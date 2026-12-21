@@ -50,11 +50,10 @@ nav{gap:4px;margin:13px 0;display:grid;grid-template-columns:repeat(6,1fr)}nav b
 }
 </style>
 <main><header><h1><small>あるこう！</small><b>ふわふわ</b>ペットタウン</h1><div class="funds"><span aria-label="歩数ポイント"><i>P</i><b id="points"></b> pt</span><span aria-label="お給料"><i>G</i><b id="money"></b> G</span><button class="help" onclick="openPage(6)" aria-label="遊び方">？</button></div></header>
-<section class="scene"><div class="tag">🌷 マイタウン</div><div class="pets" id="pets"></div><div id="shops"></div></section>
+<section class="scene"><div class="tag" id="townTag">🌷 マイタウン Lv.1</div><div class="pets" id="pets"></div><div id="shops"></div></section>
 <nav></nav>
 <section class="panel"><div class="row"><h2>🐾 今日の歩数</h2><div><strong id="steps"></strong> / 5,000 歩</div></div><div class="track"><div id="bar"></div></div>
-<div class="add"><button onclick="walk(100)">＋100 歩</button><button onclick="walk(500)">＋500 歩</button><button onclick="walk(1000)">＋1,000 歩</button></div>
-<div class="row" style="margin-top:15px"><small id="goal"></small><small>手動で記録</small></div></section>
+<div class="add"><button id="sensorBtn" onclick="toggleSensor()">📱 歩数センサーを開始</button></div><div class="row" style="margin-top:8px"><small id="sensorStatus">スマホを持って歩くと歩数を推定します（画面を開いたまま）</small><small id="goal"></small></div></section>
 </main>
 <dialog id="modal"><div class="row"><h2 id="title"></h2><button onclick="modal.close()" aria-label="閉じる">✕</button></div><div id="inside"></div></dialog><div id="toast" role="status" hidden></div>
 <script>
@@ -84,24 +83,26 @@ const key='fuwafuwa-pet-town.v1',day=()=>new Date().toLocaleDateString('sv-SE')
 const baby=(name,type)=>({name,type,color:0,eyes:0,acc:0,grown:false})
 let d={date:day(),steps:0,points:0,money:0,pets:[baby('ポチ',0)],shops:[],furniture:0}
 try{d=JSON.parse(localStorage.getItem(key))||d}catch{}
-let timer,page=0
+let timer,page=0, sensorOn=false, motionLast=0, motionBase=0, motionPeak=0, jobLast=0
+if(!Array.isArray(d.shops))d.shops=[];if(!Number.isFinite(d.furniture))d.furniture=0;if(!Number.isFinite(d.jobCount))d.jobCount=0;if(!d.jobDay)d.jobDay=day();if(!Number.isFinite(d.sensorSteps))d.sensorSteps=0
+
 function note(s){
  let t=$('toast');(modal.open?modal:document.body).append(t);t.textContent=s;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2300)
 }
 function reset(){if(day()!=d.date){d.date=day();d.steps=0}}
-const stores=['🥐 パン屋さん','🌷 お花屋さん','🐶 ペットカフェ','👗 洋服屋さん','🪑 家具屋さん'],cost=[5000,8000,12000,15000,20000],items=['🛋️','🪴','🧸','🛏️','🪑','🪞','🖼️','🕰️','🪔','📚']
+const stores=['🥐 パン屋さん','🌷 お花屋さん','🐶 ペットカフェ','👗 洋服屋さん','🪑 家具屋さん','🍰 ケーキ屋さん','📚 本屋さん','🧸 おもちゃ屋さん'],cost=[5000,8000,12000,15000,20000,28000,38000,50000],items=['🛋️','🪴','🧸','🛏️','🪑','🪞','🖼️','🕰️','🪔','📚','🏡','🌳','🎠','⛲','🏘️']
 function render(){
  reset()
  try{localStorage.setItem(key,JSON.stringify(d))}catch{note('このブラウザでは記録を保存できません')}
  for(let k of ['money','steps','points'])$(k).textContent=fmt(d[k])
  $('bar').style.width=Math.min(d.steps/50,100)+'%'
- $('goal').textContent=d.steps<5000?'目標まであと '+fmt(5000-d.steps)+' 歩':'今日の目標達成！'
+ $('goal').textContent=d.steps<5000?'目標まであと '+fmt(5000-d.steps)+' 歩':'今日の目標達成！';$('townTag').textContent='🌷 マイタウン Lv.'+(1+Math.floor(d.shops.length/2)+Math.floor(d.furniture/5))
  $('pets').innerHTML=d.pets.map((p,i)=>`<button class="friend ${p.grown?'grown':''}" onclick="pat(this)" aria-label="${esc(p.name)}をなでる">${i===Math.floor(d.pets.length/2)?'<span class="speech">'+(d.steps>=5000?'やったね！':d.steps?'楽しいね♪':'おさんぽしよう！')+'</span>':''}${pet(p)}</button>`).join('')
  $('shops').innerHTML=d.shops.map(i=>`<button aria-label="${stores[i]}" onclick="openPage(4)">${Array.from(stores[i])[0]}</button>`).join('')
 }
 function pat(el){el.animate([{translate:'0 0'},{translate:'0 -14px'},{translate:'0 0'}],350);note(el.ariaLabel.slice(0,-4)+'はごきげん！ ♡')}
 function walk(n){
- reset();let prev=d.steps;d.steps+=n;d.points+=n
+ reset();let prev=d.steps;d.steps=Math.min(99999,d.steps+n);d.points=Math.min(999999,d.points+n)
  if(d.steps>=5000)d.pets.forEach(p=>p.grown=true)
  render();if(prev<5000&&d.steps>=5000)note('🎉 5,000歩達成！ みんな大人になったよ！')
 }
@@ -119,9 +120,9 @@ function openPage(n,index=0){
  html=select('which','ペット',d.pets.map(a=>a.name),index)+'<div id="preview">'+pet(p)+'</div><label>名前<input id="petname" maxlength="12" value="'+esc(p.name)+'"></label>'+select('type','種類',types,p.type)+select('color','毛色',colors,p.color)+select('eyes','表情',eyes,p.eyes)+select('acc','アクセサリー',acc,p.acc)+btn('この姿で保存','dress()')
  }
  if(n===3)html='<p>歩数ポイント　'+fmt(d.points)+' pt</p>'+stores.map((s,i)=>`<div class="line"><div>${s}<br><small>${fmt(cost[i])} pt</small></div>${d.shops.includes(i)?'<button disabled>購入済み</button>':'<button onclick="buy('+i+')">購入する</button>'}</div>`).join('')
- if(n===4)html=d.shops.length?'<p>お給料　'+fmt(d.money)+' G</p>'+d.shops.map(i=>`<div class="line">${stores[i]}<button onclick="work(${i})">働く ＋150 G</button></div>`).join(''):'<p>お店を買うと、そこで働けるよ。最初のパン屋さんは 5,000 pt！</p>'+btn('お店を見る','openPage(3)')
+ if(n===4){if(d.jobDay!==day()){d.jobDay=day();d.jobCount=0}html=d.shops.length?'<p>お給料　'+fmt(d.money)+' G　｜　今日のお仕事 '+d.jobCount+'/10</p><p>お仕事1回につき歩数100歩が必要。連続勤務には30秒の休憩があるよ。</p>'+d.shops.map(i=>`<div class="line"><div>${stores[i]}<br><small>100歩消費・150 G</small></div><button onclick="work(${i})">働く</button></div>`).join(''):'<p>お店を買うと、そこで働けるよ。最初のパン屋さんは 5,000 pt！</p>'+btn('お店を見る','openPage(3)')}
  if(n===5)html='<div class="room">'+items.slice(0,Math.min(5,d.furniture)).join('')+'<br>'+d.pets.map(pet).join('')+'<br>'+items.slice(5,d.furniture).join('')+'</div><p>家具 '+d.furniture+' 個　／　所持金 '+fmt(d.money)+' G</p>'+btn(items[d.furniture%items.length]+' 家具を買う　1,000 G','furnish()')+btn('お仕事へ','openPage(4)')
- if(n===6)html='<p>① 歩いた分をボタンで追加しよう。1歩で1 pt。スマホの歩数とは自動連携しません。</p><p>② 1日5,000歩でペットが大人に！ 2,000 ptで新しい子も迎えられるよ。最大3匹まで。</p><p>③ ポイントでお店を買って、働くと毎回150 G。1,000 Gで家具を買おう。</p><small>歩数は毎日0時にリセット。ポイントやペットはこのブラウザに保存されます。閲覧データを消すと記録も消えます。</small>'
+ if(n===6)html='<p>① スマホで「歩数センサーを開始」を押して許可すると、ページを開いている間は歩行を推定してポイントにできます。</p><p>② 1日5,000歩でペットが大人に！ 2,000 ptで新しい子も迎えられるよ。最大3匹まで。</p><p>③ お仕事は100歩必要・30秒休憩・1日10回まで。お店を増やして街を大きくしよう。</p><small>ブラウザの動作センサーは歩数の推定で、Appleヘルスケアの歩数を直接取得しません。端末やブラウザで精度が変わり、ページを閉じると計測できません。ゲーム内の保存データや歩数はブラウザ内で編集できるため、不正を完全に防ぐにはサーバー側の管理が必要です。歩数は毎日0時にリセットされます。</small>'
  $('inside').innerHTML=html
  if(n===2){$('which').onchange=e=>openPage(2,+e.target.value);for(let k of ['type','color','eyes','acc'])$(k).onchange=()=>$('preview').innerHTML=pet(design())}
  if(!modal.open)modal.showModal();modal.scrollTop=0
@@ -131,8 +132,10 @@ function dress(){d.pets[+$('which').value]=design();render();openPage(1);note('�
 function spend(n){if(d.points<n){note('あと '+fmt(n-d.points)+' pt 必要だよ');return false}d.points-=n;return true}
 function adopt(){if(d.pets.length>=3||!spend(2000))return;let p=baby(d.pets.length===1?'もも':'そら',2);d.pets.push(p);render();openPage(2,d.pets.length-1);note('新しい子が仲間入り！')}
 function buy(i){if(d.shops.includes(i)||!spend(cost[i]))return;d.shops.push(i);render();openPage(3);note(stores[i]+'がオープン！')}
-function work(i){if(!d.shops.includes(i))return;d.money+=150;render();openPage(4);note('おつかれさま！ ＋150 G')}
-function furnish(){if(d.money<1000)return note('あと '+fmt(1000-d.money)+' G 必要だよ');d.money-=1000;d.furniture++;render();openPage(5);note('家具が増えたよ！')}
+function work(i){if(!d.shops.includes(i))return;if(d.jobDay!==day()){d.jobDay=day();d.jobCount=0}if(d.jobCount>=10)return note('今日は10回まで！また明日ね');if(d.steps<100)return note('お仕事には歩数100歩が必要だよ');if(Date.now()-jobLast<30000)return note('少し休憩しよう。あと30秒待ってね');d.steps-=100;d.jobCount++;jobLast=Date.now();d.money+=150;render();openPage(4);note('おつかれさま！ 100歩使って＋150 G')}
+function furnish(){if(d.money<1000)return note('あと '+fmt(1000-d.money)+' G 必要だよ');d.money-=1000;d.furniture++;render();openPage(5);note('家具が増えたよ！街が大きくなった！')}
+async function toggleSensor(){if(sensorOn){sensorOn=false;window.removeEventListener('devicemotion',onMotion);$('sensorBtn').textContent='📱 歩数センサーを開始';$('sensorStatus').textContent='センサー停止中';return}if(!('DeviceMotionEvent'in window)){note('この端末・ブラウザは動作センサーに対応していません');return}try{if(typeof DeviceMotionEvent.requestPermission==='function'){let p=await DeviceMotionEvent.requestPermission();if(p!=='granted'){note('センサーの許可が必要です');return}}sensorOn=true;motionLast=0;motionBase=0;motionPeak=0;window.addEventListener('devicemotion',onMotion,{passive:true});$('sensorBtn').textContent='⏸ センサーを停止';$('sensorStatus').textContent='計測中！スマホを持って歩こう';note('歩数センサーを開始したよ！')}catch(e){note('センサーを開始できません。Safariの設定を確認してね')}}
+function onMotion(e){if(!sensorOn)return;let a=e.accelerationIncludingGravity;if(!a||a.x==null||a.y==null||a.z==null)return;let mag=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);let delta=Math.abs(mag-motionBase);motionBase=motionBase*.85+mag*.15;let now=Date.now();if(delta>1.25&&now-motionLast>420){motionLast=now;d.sensorSteps++;walk(1)}}
 modal.onclick=e=>{if(e.target===modal&&e.clientY<modal.getBoundingClientRect().top)modal.close()}
 setInterval(()=>{if(d.date!==day())render()},15000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.date!==day())render()})
