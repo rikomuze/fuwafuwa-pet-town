@@ -17,8 +17,8 @@ button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px);
 .scene{position:relative;aspect-ratio:2.4;min-height:255px;background:#dff4bc url(town.webp) center/cover;overflow:hidden}
 .tag{position:absolute;top:4%;left:2%;font-size:14px;padding:5px 14px}
 .pets{position:absolute;inset:0 0 5%;justify-content:center;align-items:end;gap:0}
-.friend{position:relative;background:radial-gradient(ellipse at 50% 70%,#fff9e9d9 0%,#fff4df9c 42%,transparent 73%);box-shadow:none;border:0;padding:0;height:52%;width:32%;max-width:32%;animation:bob 3s infinite ease-in-out;transform-origin:center bottom;border-radius:50%}
-.friend .petcrop{height:100%;width:auto;display:block;background-size:500% 100%;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px #68452b35)}.grown{height:59%}
+.friend{display:flex;justify-content:center;position:relative;background:radial-gradient(ellipse at 50% 70%,#fff9e9d9 0%,#fff4df9c 42%,transparent 73%);box-shadow:none;border:0;padding:0;height:52%;width:32%;max-width:32%;animation:bob 3s infinite ease-in-out;transform-origin:center bottom;border-radius:50%}
+.friend .petcrop{height:100%;width:auto;flex:0 0 auto;display:block;background-size:500% 100%;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px #68452b35)}.grown{height:59%}
 .speech{position:absolute;bottom:96%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:7px 16px;font-size:14px}
 .speech:after{content:'';position:absolute;top:96%;left:46%;border:8px solid transparent;border-top-color:#fffdf7}
 @keyframes bob{50%{scale:1.025 .97}}
