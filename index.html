@@ -18,7 +18,7 @@ button:hover{transform:translateY(-2px)}button:active{transform:translateY(2px);
 .tag{position:absolute;top:4%;left:2%;font-size:14px;padding:5px 14px}
 .pets{position:absolute;inset:0 0 5%;justify-content:center;align-items:end;gap:0}
 .friend{position:relative;background:none;box-shadow:none;border:0;padding:0;height:52%;width:32%;max-width:32%;animation:bob 3s infinite ease-in-out;transform-origin:center bottom}
-.friend svg{height:100%;width:100%;display:block}.grown{height:59%}
+.friend svg,.friend img{height:100%;width:100%;display:block;object-fit:contain}.friend img{filter:drop-shadow(0 3px 2px #8c593533)}.grown{height:59%}
 .speech{position:absolute;bottom:96%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:7px 16px;font-size:14px}
 .speech:after{content:'';position:absolute;top:96%;left:46%;border:8px solid transparent;border-top-color:#fffdf7}
 @keyframes bob{50%{scale:1.025 .97}}
@@ -35,7 +35,7 @@ small{font-size:13px;color:#906955}
 dialog{width:min(93%,490px);background:#fffaf2;color:inherit;padding:17px;max-height:88dvh}
 dialog::backdrop{background:#57332c69;backdrop-filter:blur(3px)}
 .line{border-top:2px dashed #efd9c5;padding:14px 0;overflow-wrap:anywhere}.line button{flex-shrink:0}
-#inside{margin-top:14px}#inside svg{width:75px}#preview{text-align:center}#preview svg{width:118px}
+#inside{margin-top:14px}#inside svg{width:75px}#preview{text-align:center}#preview svg,#preview img{width:118px;height:130px;object-fit:contain}#preview img{filter:drop-shadow(0 3px 2px #8c593533)}
 label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}input,select{width:59%;font-size:16px;background:white}
 .full{width:100%;margin:8px auto}.room{text-align:center;border-radius:16px;background:linear-gradient(#f9dfd5 65%,#edc69d 65%);padding:20px 0;font-size:34px}
 #toast{position:fixed;z-index:5;bottom:6%;left:50%;transform:translateX(-50%);background:#654032;color:white;border-radius:22px;text-align:center;padding:10px 16px;width:max-content;max-width:95%;pointer-events:none}
@@ -69,6 +69,7 @@ const icons=[
 document.querySelector('nav').innerHTML=icons.map((s,i)=>`<button onclick="openPage(${i})"><svg viewBox="0 0 48 48" stroke="#8b5943" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${s}</svg>${labels[i]}</button>`).join('')
 const types=['いぬ','ねこ','うさぎ','くま','きつね'],colors=['白','ピンク','茶色','ミント','ラベンダー'],eyes=['きらきら','うるうる','にっこり','ハート','すやすや'],acc=['リボン','麦わら帽子','めがね','お花','なし']
 function pet(p){
+if(p.type===0)return `<img src="images/pet-dog.webp" alt="${esc(p.name)}、ふわふわの犬" loading="lazy">`;
 let fur=['#fffcf3','#ffc6d7','#d6a17d','#b8ebda','#e0ceff'][p.color],ink='#734731'
 let ear=['<path fill="#e7b48b" d="M37 39Q17 19 9 58Q1 92 24 83L39 65Z"/>','<path d="M21 58L22 22Q25 16 48 38Z"/><path fill="#ffb8b6" stroke="none" d="M27 45L28 30L39 38Z"/>','<ellipse cx="41" cy="30" rx="12" ry="27"/><ellipse cx="41" cy="30" rx="5" ry="20" fill="#ffc3c4" stroke="none"/>','<circle cx="29" cy="40" r="17"/><circle cx="29" cy="40" r="10" fill="#ecb697"/>','<path d="M20 63L12 16L52 37Z"/><path fill="#ffbfb7" d="M25 50L21 30L41 42Z"/>'][p.type]
 let eye=['<circle cx="43" cy="67" r="5"/><circle cx="41" cy="65" r="2" fill="white"/>','<circle cx="43" cy="67" r="7"/><circle cx="41" cy="64" r="3" fill="white"/><circle cx="46" cy="70" r="2" fill="white"/>','<path d="M37 68Q43 57 49 68" fill="none" stroke="#59372b" stroke-width="3"/>','<path fill="#ec6485" d="M43 74Q29 61 38 60Q41 59 43 63Q51 55 51 65Z"/>','<path d="M37 65Q43 72 49 65" fill="none" stroke="#59372b" stroke-width="3"/>'][p.eyes]
