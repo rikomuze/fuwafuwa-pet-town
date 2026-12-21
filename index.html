@@ -69,16 +69,9 @@ const icons=[
 document.querySelector('nav').innerHTML=icons.map((s,i)=>`<button onclick="openPage(${i})"><svg viewBox="0 0 48 48" stroke="#8b5943" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${s}</svg>${labels[i]}</button>`).join('')
 const types=['いぬ','ねこ','うさぎ','くま','きつね'],colors=['白','ピンク','茶色','ミント','ラベンダー'],eyes=['きらきら','うるうる','にっこり','ハート','すやすや'],acc=['リボン','麦わら帽子','めがね','お花','なし']
 function pet(p){
-if(p.type===0)return `<img src="images/pet-dog.webp" alt="${esc(p.name)}、ふわふわの犬" loading="lazy">`;
-let fur=['#fffcf3','#ffc6d7','#d6a17d','#b8ebda','#e0ceff'][p.color],ink='#734731'
-let ear=['<path fill="#e7b48b" d="M37 39Q17 19 9 58Q1 92 24 83L39 65Z"/>','<path d="M21 58L22 22Q25 16 48 38Z"/><path fill="#ffb8b6" stroke="none" d="M27 45L28 30L39 38Z"/>','<ellipse cx="41" cy="30" rx="12" ry="27"/><ellipse cx="41" cy="30" rx="5" ry="20" fill="#ffc3c4" stroke="none"/>','<circle cx="29" cy="40" r="17"/><circle cx="29" cy="40" r="10" fill="#ecb697"/>','<path d="M20 63L12 16L52 37Z"/><path fill="#ffbfb7" d="M25 50L21 30L41 42Z"/>'][p.type]
-let eye=['<circle cx="43" cy="67" r="5"/><circle cx="41" cy="65" r="2" fill="white"/>','<circle cx="43" cy="67" r="7"/><circle cx="41" cy="64" r="3" fill="white"/><circle cx="46" cy="70" r="2" fill="white"/>','<path d="M37 68Q43 57 49 68" fill="none" stroke="#59372b" stroke-width="3"/>','<path fill="#ec6485" d="M43 74Q29 61 38 60Q41 59 43 63Q51 55 51 65Z"/>','<path d="M37 65Q43 72 49 65" fill="none" stroke="#59372b" stroke-width="3"/>'][p.eyes]
-let pair=s=>s+'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>'
-return `<svg viewBox="0 0 120 132" fill="${fur}" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"><ellipse cx="60" cy="121" rx="40" ry="8" fill="#98613640" stroke="none"/><circle cx="87" cy="103" r="11"/><ellipse cx="60" cy="99" rx="27" ry="24"/>${pair('<ellipse cx="40" cy="114" rx="11" ry="10"/>')}${pair(ear)}
-<path d="M18 64Q15 44 32 39Q37 28 50 32Q60 23 70 32Q84 28 90 40Q105 45 102 64C115 87 91 97 60 97S6 87 18 64Z"/>
-<g stroke="none" fill="#53352c">${pair(eye+'<ellipse cx="32" cy="76" rx="8" ry="4.8" fill="#ffaeb0"/>')}<ellipse cx="60" cy="73" rx="4" ry="3"/></g>
-<path d="M53 77Q56 83 60 76Q64 83 67 77" fill="none" stroke-width="2"/>
-${['<g transform="translate(85 39) rotate(23)" fill="#ff839e"><path d="M0 0Q-21 -18 -15 6Q-12 11 0 3Q20 17 15 -6Q12 -11 0 0Z"/><circle r="5" fill="#ffbbca"/></g>','<path fill="#ffdc83" d="M36 34Q37 9 60 9Q83 9 84 34Z"/><ellipse cx="60" cy="34" rx="37" ry="6" fill="#ffe59f"/>','<g fill="none"><circle cx="43" cy="67" r="13"/><circle cx="77" cy="67" r="13"/><path d="M56 65H64"/></g>','<text x="69" y="50" stroke="none" font-size="27">🌸</text>',''][p.acc]}</svg>`
+const animal=['dog','cat','rabbit','bear','fox'][Math.max(0,Math.min(4,Number(p.type)||0))]
+const names=['犬','猫','うさぎ','熊','きつね']
+return `<img src="images/pet-${animal}.svg" alt="${esc(p.name)}、ふわふわの${names[Math.max(0,Math.min(4,Number(p.type)||0))]}" loading="lazy" decoding="async" draggable="false">`
 }
 const key='fuwafuwa-pet-town.v1',day=()=>new Date().toLocaleDateString('sv-SE')
 const baby=(name,type)=>({name,type,color:0,eyes:0,acc:0,grown:false})
